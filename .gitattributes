@@ -1,6 +1,8 @@
 * text=auto
 gradlew text eol=lf
 *.bat text eol=crlf
+*.json text eol=lf
+*.toml text eol=lf
 *.jar binary
 *.nbt binary
 *.png binary
