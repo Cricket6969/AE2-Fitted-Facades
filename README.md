@@ -1,8 +1,10 @@
+![AE2 Fitted Facades](docs/images/banner.png)
+
 # AE2 Fitted Facades
 
 A Minecraft 1.21.1 addon for Applied Energistics 2. Run an ME cable through a floor, wall or ceiling with a flush opening and four bolted corner brackets. Look through glass cable to see what’s on the other side.
 
-**[Download the 0.2.0-dev prerelease](https://github.com/Cricket6969/AE2-Fitted-Facades/releases/tag/v0.2.0-dev)** · [Installation](#installation) · [Crafting](#crafting) · [Build and test](docs/Building.md)
+**[Download the 0.2.1-dev prerelease](https://github.com/Cricket6969/AE2-Fitted-Facades/releases/tag/v0.2.1-dev)** · [Installation](#installation) · [Crafting](#crafting) · [Changelog](CHANGELOG.md) · [Build and test](docs/Building.md)
 
 **Compatible with [AE2 Machine Compression](https://github.com/Cricket6969/AE2-Machine-Compression).** Tested with [1.6.0-beta.6](https://github.com/Cricket6969/AE2-Machine-Compression/releases/tag/v1.6.0-beta.6) using the Netherite Smart Dense Cable. Machine Compression is optional.
 
@@ -14,7 +16,7 @@ A Minecraft 1.21.1 addon for Applied Energistics 2. Run an ME cable through a fl
 
 1. Use Minecraft Java **1.21.1**, Java **21** and NeoForge **21.1.265** or a later 21.1 build.
 2. Install [Applied Energistics 2 **19.2.20**](https://modrinth.com/mod/ae2/version/7Ac6mXbf) and [GuideME](https://modrinth.com/mod/guideme/version/QeYKsstN) (tested with **21.1.22**). This build requires that exact AE2 version.
-3. Put [fittedfacades-0.2.0-dev.jar](https://github.com/Cricket6969/AE2-Fitted-Facades/releases/download/v0.2.0-dev/fittedfacades-0.2.0-dev.jar) in the `mods` folder. Use the same version on the server and every client. Remove older copies of Fitted Facades when updating.
+3. Put [fittedfacades-0.2.1-dev.jar](https://github.com/Cricket6969/AE2-Fitted-Facades/releases/download/v0.2.1-dev/fittedfacades-0.2.1-dev.jar) in the `mods` folder. Use the same version on the server and every client. Remove older copies of Fitted Facades when updating.
 
 ## Crafting
 

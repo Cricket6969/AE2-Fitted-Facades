@@ -7,10 +7,12 @@ import appeng.core.FacadeCreativeTab;
 import appeng.core.definitions.AEItems;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.neoforged.bus.api.IEventBus;
@@ -37,6 +39,13 @@ public final class FittedFacades {
     static final Supplier<RecipeSerializer<FitRecipe>> RECIPE =
             SERIALIZERS.register(NAME, () -> new SimpleCraftingRecipeSerializer<>(FitRecipe::new));
 
+    // Only the tab's display stack carries the custom model. Real facades keep their material.
+    private static ItemStack tabIcon() {
+        var icon = ITEM.get().createFacadeForItemUnchecked(new ItemStack(Items.POLISHED_DEEPSLATE));
+        icon.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(730001));
+        return icon;
+    }
+
     public FittedFacades(IEventBus bus) {
         COMPONENTS.register(bus);
         Nuggets.register(bus);
@@ -45,7 +54,7 @@ public final class FittedFacades {
         var tabs = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
         tabs.register("facades", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.fittedfacades"))
-                .icon(() -> ITEM.get().createFacadeForItemUnchecked(new ItemStack(Items.POLISHED_DEEPSLATE)))
+                .icon(FittedFacades::tabIcon)
                 .withTabsBefore(AECreativeTabIds.FACADES)
                 .displayItems((parameters, output) -> {
                     if (Nuggets.needed(Finish.DIAMOND)) output.accept(DIAMOND.get());

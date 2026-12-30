@@ -17,10 +17,15 @@ import appeng.items.parts.FacadeItem;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -75,6 +80,7 @@ public final class FacadeGallery {
         closeup("netherite", 4, 1, () -> AEParts.GLASS_CABLE.item(AEColor.TRANSPARENT))
     };
     private static boolean start, running;
+    private static int tabTicks;
     private static int timeout, index, waitTicks;
     private static BlockPos base;
     private static CompletableFuture<Void> prepared;
@@ -104,7 +110,13 @@ public final class FacadeGallery {
         if (!running || index == VIEWS.length) return;
         if (++timeout > 2400) throw new AssertionError("Gallery timeout on " + VIEWS[index].name);
         var server = client.getSingleplayerServer();
-        if (client.level == null || client.player == null || server == null || client.player.tickCount < 30) return;
+        if (client.level == null || client.player == null || server == null || client.player.tickCount < 15) return;
+        // Use the existing world warm-up so the animated sea lanterns stay in sync with the gallery.
+        if (tabTicks < 15) {
+            captureCreativeTab(client);
+            return;
+        }
+        if (client.player.tickCount < 30) return;
         if (base == null) base = client.player.blockPosition().above(40);
         var view = VIEWS[index];
         var finish = switch (view.name) {
@@ -173,6 +185,41 @@ public final class FacadeGallery {
             LogUtils.getLogger().info("Fitted facade client checks passed");
             client.stop();
         }
+    }
+
+    private static void captureCreativeTab(Minecraft client) {
+        var tab = BuiltInRegistries.CREATIVE_MODE_TAB.get(
+                ResourceLocation.fromNamespaceAndPath(FittedFacades.ID, "facades"));
+        if (tabTicks++ == 0) {
+            // The test world opens the correct tab even if AE2's tabs are on another page.
+            try {
+                var selected = CreativeModeInventoryScreen.class.getDeclaredField("selectedTab");
+                selected.setAccessible(true);
+                selected.set(null, tab);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError(e);
+            }
+            client.setScreen(new CreativeModeInventoryScreen(client.player, client.player.connection.enabledFeatures(), false) {
+                @Override public void render(GuiGraphics graphics, int x, int y, float ticks) {
+                    super.render(graphics, -100, -100, ticks);
+                }
+            });
+        }
+        client.getToasts().clear();
+        if (tabTicks != 15) return;
+        if (!(client.screen instanceof CreativeModeInventoryScreen screen)
+                || !screen.getCurrentPage().getVisibleTabs().contains(tab) || tab.getDisplayItems().isEmpty())
+            throw new AssertionError("Fitted Facades tab unavailable");
+        var icon = tab.getIconItem();
+        var iconModel = client.getItemRenderer().getModel(icon, client.level, client.player, 0);
+        if (!iconModel.getParticleIcon().contents().name().equals(
+                ResourceLocation.fromNamespaceAndPath(FittedFacades.ID, "item/tab_icon"))
+                || tab.getDisplayItems().stream().anyMatch(s -> s.has(DataComponents.CUSTOM_MODEL_DATA)))
+            throw new AssertionError("Incorrect tab icon or icon model leaked into the inventory");
+        try (var shot = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+            shot.writeToFile(new File("creative-tab.png"));
+        } catch (IOException e) { throw new RuntimeException(e); }
+        client.setScreen(null);
     }
 
     private static void room(ServerLevel level, BlockPos center) {

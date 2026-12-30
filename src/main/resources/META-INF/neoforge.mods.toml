@@ -6,6 +6,7 @@ license="All Rights Reserved"
 modId="fittedfacades"
 version="${version}"
 displayName="AE2 Fitted Facades"
+logoFile="logo.png"
 description="Fit block-textured facades flush around connected ME cables and see through the center of glass cables."
 
 [[mixins]]

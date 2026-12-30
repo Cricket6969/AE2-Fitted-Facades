@@ -1,6 +1,9 @@
 {
   "parent": "minecraft:block/block",
   "textures": { "particle": "minecraft:block/polished_deepslate" },
+  "overrides": [
+    { "predicate": { "custom_model_data": 730001 }, "model": "fittedfacades:item/tab_icon" }
+  ],
   "display": {
     "gui": { "rotation": [18, 210, 0], "scale": [0.83, 0.83, 0.83] }
   }
