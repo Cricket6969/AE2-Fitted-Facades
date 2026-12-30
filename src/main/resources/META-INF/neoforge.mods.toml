@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="fittedfacades"
+version="${version}"
+displayName="AE2 Fitted Facades"
+description="Fit block-textured facades flush around connected ME cables and see through the center of glass cables."
+
+[[mixins]]
+config="fittedfacades.mixins.json"
+
+[[dependencies.fittedfacades]]
+modId="ae2"
+type="required"
+versionRange="[19.2.20]"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.fittedfacades]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.fittedfacades]]
+modId="neoforge"
+type="required"
+versionRange="[21.1.265,21.2)"
+ordering="NONE"
+side="BOTH"

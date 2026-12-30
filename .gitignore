@@ -1,0 +1,15 @@
+.gradle/
+build/
+run/
+libs/
+*.log
+.idea/
+*.iml
+.env
+.env.*
+*.key
+*.keystore
+*.jks
+concepts/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar

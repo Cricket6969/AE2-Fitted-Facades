@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "fittedfacades:needs_nugget",
+      "material": "netherite"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:netherite_ingot"
+    }
+  ],
+  "result": {
+    "id": "fittedfacades:netherite_nugget",
+    "count": 9
+  }
+}

@@ -1,0 +1,82 @@
+plugins { id 'net.neoforged.moddev' version '2.0.148' }
+
+version = '0.2.0-dev'
+group = 'dev.mod_fittedfacades'
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('META-INF/neoforge.mods.toml') { expand(version: project.version) }
+}
+
+def testing = gradle.startParameter.taskNames.any { it.endsWith('runGameTestServer') }
+def smoke = gradle.startParameter.taskNames.any { it.endsWith('smokeClient') || it.endsWith('checkSmoke') }
+if (testing || smoke) {
+    layout.buildDirectory = file(smoke ? 'build/smoke' : 'build/harness')
+    sourceSets.main.java.srcDir(smoke ? 'src/smoke/java' : 'src/gametest/java')
+    if (testing) {
+        sourceSets.main.resources.srcDir('src/gametest/resources')
+        if (providers.gradleProperty('diamondProvider').isPresent())
+            sourceSets.main.resources.srcDir('src/gametest/diamondProvider')
+    }
+    tasks.named('jar') { enabled = false }
+}
+
+neoForge {
+    version = '21.1.265'
+    runs {
+        client {
+            client()
+            gameDirectory = file(smoke ? 'build/smokeRun' : 'run')
+            if (smoke) {
+                systemProperty 'fittedfacades.gallery', 'true'
+                programArguments.addAll('--width', '1536', '--height', '864')
+            }
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = file('build/gameTestRun')
+            for (def flag : ['diamondProvider', 'netheriteProvider']) {
+                if (providers.gradleProperty(flag).isPresent()) systemProperty "fittedfacades.${flag}", 'true'
+            }
+        }
+    }
+    mods {
+        create('fittedfacades') { sourceSet sourceSets.main }
+    }
+}
+
+tasks.register('smokeClient') { dependsOn 'runClient' }
+if (smoke) {
+    tasks.matching { it.name == 'runClient' }.configureEach {
+        timeout = java.time.Duration.ofMinutes(5)
+    }
+}
+tasks.register('checkSmoke') { dependsOn 'classes' }
+
+// CPU-only geometry verification. No launcher, world, GL context or client process.
+sourceSets {
+    preview {
+        compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+tasks.register('preview', JavaExec) {
+    dependsOn previewClasses
+    classpath = sourceSets.preview.runtimeClasspath
+    mainClass = 'appeng.client.render.cablebus.MeshPreview'
+    systemProperty 'java.awt.headless', 'true'
+    workingDir = file('build')
+}
+check.dependsOn 'preview'
+
+dependencies {
+    def ae2 = file('../Original_Mods/appliedenergistics2-19.2.20.jar')
+    if (!ae2.isFile()) ae2 = file('libs/appliedenergistics2-19.2.20.jar')
+    implementation files(ae2, 'libs/guideme.jar')
+    if (providers.gradleProperty('compression').isPresent()) {
+        def addon = file('../AE2MachineCompression/build/libs/ae2compression-1.6.0-beta.6.jar')
+        if (!addon.isFile()) addon = file('libs/ae2compression-1.6.0-beta.6.jar')
+        if (!addon.isFile()) throw new GradleException('Missing local AE2 Machine Compression test JAR')
+        runtimeOnly files(addon)
+    }
+}

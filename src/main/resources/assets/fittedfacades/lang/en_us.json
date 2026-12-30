@@ -1,0 +1,12 @@
+{
+  "itemGroup.fittedfacades": "AE2 Fitted Facades",
+  "item.fittedfacades.fitted_cable_facade": "Fitted Cable Facade",
+  "item.fittedfacades.diamond_nugget": "Diamond Nugget",
+  "item.fittedfacades.netherite_nugget": "Netherite Nugget",
+  "tooltip.fittedfacades.iron": "Iron brackets",
+  "tooltip.fittedfacades.gold": "Gold brackets",
+  "tooltip.fittedfacades.diamond": "Diamond brackets",
+  "tooltip.fittedfacades.netherite": "Netherite brackets",
+  "tooltip.fittedfacades.fit": "Fits flush around a connected cable.",
+  "tooltip.fittedfacades.craft": "Combine a Cable Facade with an iron, gold, diamond or netherite nugget."
+}

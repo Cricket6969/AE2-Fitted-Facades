@@ -1,0 +1,19 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "fittedfacades:needs_nugget",
+      "material": "diamond"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "result": {
+    "id": "fittedfacades:diamond_nugget",
+    "count": 9
+  }
+}

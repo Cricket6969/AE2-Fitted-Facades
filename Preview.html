@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AE2 Fitted Facades · Offline model comparison</title>
+<style>
+*{box-sizing:border-box}
+body{background:#121118;color:#f5f2ff;font:16px/1.5 system-ui,sans-serif;margin:0 auto;width:min(94%,980px);padding:30px 0}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,p{margin:0}h1{font-size:clamp(23px,4vw,36px);letter-spacing:-.04em}
+header span,figcaption{color:#c3b9da}p{margin:10px 0 20px}
+section{position:relative;overflow:hidden;border-radius:10px;--split:48%}
+img{display:block;width:100%}#before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+i{position:absolute;top:0;bottom:0;left:var(--split);background:white;width:2px;box-shadow:0 0 6px #000}
+i:after{content:"↔";position:absolute;top:50%;left:1px;transform:translate(-50%,-50%);background:white;border-radius:50%;color:#351867;font:24px/40px system-ui;width:40px;text-align:center}
+input{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+section:focus-within{outline:3px solid #b897ff}
+nav{margin:12px 0 24px}button{font:inherit;color:inherit;background:#30293f;padding:7px 14px;border:0;border-radius:6px;cursor:pointer}button:hover{background:#563f80}
+footer figure{flex:1 1 270px;margin:0}figure img{border-radius:8px;margin-bottom:6px}
+</style>
+<header><h1>AE2 Fitted Facades</h1><span>Offline model comparison</span></header>
+<p>Drag the divider to compare the iron corner brackets and see the lantern through the glass cable.</p>
+<section>
+  <img id="after" src="build/offline/detail.png" alt="Fitted facade with the lantern visible through the Fluix cable">
+  <img id="before" src="build/offline/regular-detail.png" alt="Ordinary facade with stone visible inside the cable">
+  <i aria-hidden="true"></i>
+  <input type="range" min="0" max="100" value="48" aria-label="Amount of ordinary facade visible">
+</section>
+<nav><button id="ordinary">Ordinary facade</button><button id="angle">Show full view</button><button id="fitted">Fitted facade</button></nav>
+<footer>
+  <figure><a href="build/offline/through.png"><img src="build/offline/through.png" alt="View down the cable"></a><figcaption>Looking through the glass</figcaption></figure>
+  <figure><a href="build/offline/widths.png"><img src="build/offline/widths.png" alt="Three widths meeting the floor"></a><figcaption>Glass, covered and dense cables</figcaption></figure>
+  <figure><a href="build/offline/wide.png"><img src="build/offline/wide.png" alt="Iron corners flush with the edge of a widened cable"></a><figcaption>15-pixel fit test (simulated)</figcaption></figure>
+</footer>
+<script>
+const slider=document.querySelector('input'), scene=document.querySelector('section');
+function compare(value){slider.value=value;scene.style.setProperty('--split',value+'%')}
+slider.oninput=()=>compare(slider.value);
+document.getElementById('ordinary').onclick=()=>compare(100);
+document.getElementById('fitted').onclick=()=>compare(0);
+let detail=true;
+document.getElementById('angle').onclick=function(){
+  detail=!detail;
+  document.getElementById('before').src='build/offline/'+(detail?'regular-detail':'regular')+'.png';
+  document.getElementById('after').src='build/offline/'+(detail?'detail':'fitted')+'.png';
+  this.textContent=detail?'Show full view':'Show close-up';
+};
+</script>
+</html>

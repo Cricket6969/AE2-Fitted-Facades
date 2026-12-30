@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fitted Facades · Cable close-ups</title>
+<style>
+*{box-sizing:border-box}
+body{background:#121118;color:#f5f2ff;font:16px/1.5 system-ui,sans-serif;margin:0 auto;width:min(94%,1320px);padding:24px 0}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,p{margin:0}h1{font-size:clamp(23px,4vw,36px);letter-spacing:-.04em}
+header span,footer{color:#c3b9da}
+nav{margin:20px 0 14px;gap:8px}
+button{flex:auto;cursor:pointer;background:#2e2b3b;color:inherit;border:1px solid transparent;padding:9px 14px;border-radius:6px;font:inherit}
+button:hover{background:#454057}button[aria-pressed=true]{background:#533c77;border-color:#c49cf8}
+img{display:block;width:100%;border-radius:8px;max-height:73vh;object-fit:contain}
+a{color:#e1caff}footer{margin-top:12px}
+[hidden]{display:none}
+#waiting{padding:10vh 24px;text-align:center;background:#201e29}
+#finishes{margin-top:42px}
+#finishes div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:18px}
+#finishes a{text-decoration:none;color:inherit;font-weight:600}
+#finishes img{margin-top:6px}
+</style>
+<header><h1>Fitted Facades</h1><span id="source"></span></header>
+<nav aria-label="Cable type"></nav>
+<a id="photo" hidden><img alt=""></a>
+<p id="waiting" hidden>Run <strong>Capture AE2 Fitted Facades.cmd</strong> in the parent folder. Reload this page when the gallery finishes.</p>
+<footer><span id="label" aria-live="polite"></span><a href="#finishes">Compare bracket finishes ↓</a><span>← → Switch cable &nbsp; · &nbsp; Click the image for full size</span></footer>
+<section id="finishes" hidden>
+  <h2>Bracket finishes on glass cable</h2>
+  <div>
+    <a href="build/facade-close-glass.png">Iron<img src="build/facade-close-glass.png" alt="Glass cable with iron fittings"></a>
+    <a href="build/facade-close-gold.png">Gold<img src="build/facade-close-gold.png" alt="Glass cable with gold fittings"></a>
+    <a href="build/facade-close-diamond.png">Diamond<img src="build/facade-close-diamond.png" alt="Glass cable with diamond fittings"></a>
+    <a href="build/facade-close-netherite.png">Netherite<img src="build/facade-close-netherite.png" alt="Glass cable with netherite fittings"></a>
+  </div>
+</section>
+<script>
+const finishes=document.querySelector('#finishes'), jump=document.querySelector('footer a');
+const compare=location.hash==='#finishes';
+jump.hidden=true;
+Promise.all(Array.from(finishes.querySelectorAll('img'), img=>img.decode())).then(()=>{
+  finishes.hidden=jump.hidden=false;
+  if(compare) finishes.scrollIntoView();
+}).catch(()=>{});
+const cables = [
+  ['glass','Glass',4], ['covered','Covered',6], ['smart','Smart',6],
+  ['dense-covered','Dense covered',10], ['dense-smart','Dense smart',10]
+];
+const nav=document.querySelector('nav'), photo=document.querySelector('#photo'), image=photo.querySelector('img');
+const waiting=document.querySelector('#waiting'), label=document.querySelector('#label');
+let current=0;
+function show(index){
+  current=(index+cables.length)%cables.length;
+  const [id,name,width]=cables[current];
+  Array.from(nav.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===current)));
+  label.textContent=name+' cable · '+width+' px opening · Polished deepslate';
+  image.alt=name+' cable passing through a fitted facade with bolted iron corners';
+  photo.hidden=true;
+  document.querySelector('#source').textContent='';
+  image.src='build/facade-close-'+id+'.png';
+  if(location.hash!=='#finishes') history.replaceState(null,'','#'+id);
+}
+image.onload=()=>{
+  waiting.hidden=true;
+  photo.href=image.src;
+  document.querySelector('#source').textContent=image.src.includes('/offline/')?'Offline model preview':'In-game screenshot · Minecraft 1.21.1';
+  photo.hidden=false;
+};
+image.onerror=()=>{
+  if(!image.src.includes('/offline/')) image.src='build/offline/close-'+cables[current][0]+'.png';
+  else {photo.hidden=true;waiting.hidden=false}
+};
+cables.forEach(([,name],i)=>{
+  const button=document.createElement('button');
+  button.textContent=name;
+  button.onclick=()=>show(i);
+  nav.append(button);
+});
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+    show(current+(e.key==='ArrowRight'?1:-1));
+    nav.children[current].focus();
+  }
+});
+show(Math.max(0,cables.findIndex(([id])=>id===location.hash.slice(1))));
+</script>
+</html>

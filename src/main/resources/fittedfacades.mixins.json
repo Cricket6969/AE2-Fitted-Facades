@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.mod_fittedfacades.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["FacadeContainerMixin"],
+  "client": ["client.CableBusContainerMixin", "client.CableBusBakedModelMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

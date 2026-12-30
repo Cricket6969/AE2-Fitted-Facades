@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "particle": "minecraft:block/polished_deepslate" },
+  "display": {
+    "gui": { "rotation": [18, 210, 0], "scale": [0.83, 0.83, 0.83] }
+  }
+}
