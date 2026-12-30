@@ -3,6 +3,7 @@ plugins { id 'net.neoforged.moddev' version '2.0.148' }
 version = '0.2.0-dev'
 group = 'dev.mod_fittedfacades'
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+tasks.named('jar') { includeEmptyDirs = false }
 processResources {
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') { expand(version: project.version) }
